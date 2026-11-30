@@ -424,9 +424,6 @@
     document.querySelectorAll(".conn-option").forEach((el) => {
       el.classList.toggle("active", el.dataset.conn === state.connMode);
     });
-    if ($("inLocalUrl")) $("inLocalUrl").value = state.localUrl;
-    if ($("inFbUrl")) $("inFbUrl").value = state.fbUrl;
-    if ($("inFbKey")) $("inFbKey").value = state.fbKey;
 
     if (state.connMode === "demo") {
       dot.className = "dot demo";
@@ -661,7 +658,8 @@
   }
 
   function syncFormsFromData(d) {
-    if (state.isEditingForm || !d.settings) return;
+    const activeTag = document.activeElement ? document.activeElement.tagName : "";
+    if (state.isEditingForm || activeTag === "INPUT" || activeTag === "SELECT" || !d.settings) return;
     const s = d.settings;
     const pad = (n) => String(n).padStart(2, "0");
     $("inOpenTime").value = `${pad(s.openHour)}:${pad(s.openMinute)}`;
@@ -968,6 +966,9 @@
   // START APLIKACE
   // ==========================================================================
   async function init() {
+    if ($("inLocalUrl")) $("inLocalUrl").value = state.localUrl;
+    if ($("inFbUrl")) $("inFbUrl").value = state.fbUrl;
+    if ($("inFbKey")) $("inFbKey").value = state.fbKey;
     bindEvents();
     await detectServerInfo();
     await fetchStatus();
