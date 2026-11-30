@@ -1,11 +1,11 @@
 {
-  "name": "KurníkOS — Chytrý Kurník",
+  "name": "KurníkOS",
   "short_name": "KurníkOS",
-  "description": "Chytré ovládání a monitoring dveří kurníku přes internet i lokální Wi-Fi",
+  "description": "Ovládání a hlídání dvířek kurníku přes internet i lokální Wi-Fi",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1410",
-  "theme_color": "#14532d",
+  "background_color": "#141415",
+  "theme_color": "#141415",
   "lang": "cs",
   "icons": [
     {

@@ -3,246 +3,273 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#14532d" />
-  <title>KurníkOS — Chytré ovládání kurníku</title>
+  <meta name="theme-color" content="#141415" />
+  <title>KurníkOS · ovládání dvířek kurníku</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Sada ikon (lucide, 24×24, tah 1.5) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect width="12" height="12" x="6" y="6" rx="2"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+      <symbol id="i-snow" viewBox="0 0 24 24"><path d="M2 12h20"/><path d="M12 2v20"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></symbol>
+      <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+    </defs>
+  </svg>
+
   <div class="app-shell">
     <!-- Horní lišta -->
     <header class="topbar">
       <div class="brand">
-        <img src="./icon.svg" alt="KurníkOS" class="brand-logo" />
-        <div>
-          <h1>KurníkOS <span style="font-size:0.72rem;font-weight:700;color:var(--accent);vertical-align:middle">v2.0</span></h1>
-          <div class="brand-sub">Arduino UNO R4 WiFi · Cloud + Web + Astro</div>
+        <img src="./icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <div class="brand-text">
+          <h1>KurníkOS <span class="brand-ver">v2.0</span></h1>
+          <div class="brand-sub">Arduino UNO R4 WiFi</div>
         </div>
       </div>
       <div class="topbar-right">
-        <button class="conn-pill" id="connPill" title="Nastavení připojení">
+        <button class="btn conn-btn" id="connPill" title="Nastavení připojení">
           <span class="dot demo" id="connDot"></span>
-          <span id="connLabel">Demo režim</span>
+          <span id="connLabel">Demo simulátor</span>
         </button>
-        <button class="icon-btn" id="btnRefresh" title="Obnovit data">↻</button>
-        <button class="icon-btn" id="btnTheme" title="Přepnout světlý / tmavý režim">☀️</button>
+        <button class="icon-btn" id="btnRefresh" title="Obnovit data" aria-label="Obnovit data"><svg class="ico"><use href="#i-refresh"/></svg></button>
+        <button class="icon-btn" id="btnTheme" title="Přepnout světlý a tmavý režim" aria-label="Přepnout světlý a tmavý režim"><svg class="ico"><use href="#i-sun"/></svg></button>
       </div>
     </header>
 
-    <!-- Dynamické výstražné lišty (Mráz, Horko, Ruční zásah, Demo info) -->
+    <!-- Výstrahy (mráz, horko, ruční zásah, demo) -->
     <div class="alert-stack" id="alertStack"></div>
 
-    <!-- Hlavní horní sekce: Vizualizace dveří + Telemetrie -->
+    <!-- Dvířka + telemetrie -->
     <section class="hero-grid">
-      <!-- Levá karta: Živý kurník a ovládání -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Dveře kurníku</span>
-          <span class="tag ok" id="nextActionBadge">Další akce: --</span>
-        </div>
-
-        <!-- Interaktivní SVG vizualizace kurníku -->
+      <!-- Dvířka -->
+      <div class="card door-card">
         <div class="coop-stage">
-          <svg class="coop-svg" viewBox="0 0 460 210" preserveAspectRatio="xMidYMid slice" id="coopSvg">
+          <svg class="coop-svg" viewBox="-70 0 600 214" preserveAspectRatio="xMidYMid slice" id="coopSvg" role="img" aria-label="Kurník s posuvnými dvířky">
             <defs>
               <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" id="skyTop" stop-color="#0b1f38" />
-                <stop offset="100%" id="skyBot" stop-color="#1e3a5f" />
+                <stop offset="0%" id="skyTop" stop-color="#0e1424" />
+                <stop offset="100%" id="skyBot" stop-color="#1b2438" />
               </linearGradient>
               <linearGradient id="woodWall" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#5c3d28" />
-                <stop offset="100%" stop-color="#3f2819" />
+                <stop offset="0%" stop-color="#5a3f2c" />
+                <stop offset="100%" stop-color="#422e20" />
               </linearGradient>
               <linearGradient id="doorWood" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#b07d4f" />
-                <stop offset="100%" stop-color="#7c5230" />
+                <stop offset="0%" stop-color="#a87b52" />
+                <stop offset="100%" stop-color="#7f5737" />
               </linearGradient>
+              <radialGradient id="lampLight" cx="0.5" cy="0.85" r="0.6">
+                <stop offset="0%" stop-color="#f0b552" stop-opacity="0.9" />
+                <stop offset="100%" stop-color="#f0b552" stop-opacity="0" />
+              </radialGradient>
               <clipPath id="doorOpeningClip">
                 <rect x="184" y="102" width="92" height="84" rx="4" />
               </clipPath>
             </defs>
 
             <!-- Obloha -->
-            <rect width="460" height="210" fill="url(#skyGrad)" />
-            <!-- Hvězdy (viditelné v noci) -->
-            <g id="starsGroup" fill="#e2e8f0" opacity="0.65">
-              <circle cx="46" cy="30" r="1.4" /><circle cx="98" cy="48" r="1.1" />
-              <circle cx="152" cy="24" r="1.6" /><circle cx="322" cy="28" r="1.3" />
-              <circle cx="388" cy="42" r="1.5" /><circle cx="426" cy="22" r="1.1" />
+            <rect x="-80" width="620" height="214" fill="url(#skyGrad)" />
+            <!-- Hvězdy -->
+            <g id="starsGroup" fill="#e7e3d8" opacity="0.7">
+              <circle cx="46" cy="30" r="1.2" /><circle cx="98" cy="48" r="0.9" />
+              <circle cx="152" cy="24" r="1.3" /><circle cx="300" cy="16" r="1" />
+              <circle cx="322" cy="40" r="0.9" /><circle cx="426" cy="22" r="1" />
+              <circle cx="-20" cy="60" r="0.8" /><circle cx="470" cy="50" r="1" /><circle cx="500" cy="84" r="0.8" />
             </g>
             <!-- Slunce / Měsíc -->
-            <circle id="celestialBody" cx="370" cy="44" r="18" fill="#fbbf24" />
-            <!-- Trávník -->
-            <path d="M0 182 Q120 172 230 180 T460 178 L460 210 L0 210 Z" fill="#1b4328" />
-            <rect y="186" width="460" height="24" fill="#153520" />
+            <circle id="celestialBody" cx="375" cy="42" r="16" fill="#d9d6cc" />
+            <!-- Kopec a tráva -->
+            <path d="M-80 178 Q110 164 230 174 T540 170 L540 214 L-80 214 Z" fill="#2b3424" />
+            <path d="M-80 188 Q140 178 260 186 T540 184 L540 214 L-80 214 Z" fill="#232b1e" />
 
             <!-- Stavba kurníku -->
-            <rect x="112" y="76" width="236" height="112" rx="4" fill="url(#woodWall)" stroke="#2b1a0f" stroke-width="2" />
-            <!-- Prkna -->
-            <g stroke="#2d1c11" stroke-width="1" opacity="0.45">
+            <rect x="112" y="76" width="236" height="112" rx="3" fill="url(#woodWall)" stroke="#2a1c12" stroke-width="2" />
+            <g stroke="#2a1c12" stroke-width="1" opacity="0.4">
               <line x1="112" y1="98" x2="348" y2="98" />
               <line x1="112" y1="120" x2="348" y2="120" />
               <line x1="112" y1="142" x2="348" y2="142" />
               <line x1="112" y1="164" x2="348" y2="164" />
             </g>
             <!-- Střecha -->
-            <polygon points="94,82 230,22 366,82" fill="#25362c" stroke="#16221b" stroke-width="3" />
-            <polygon points="104,80 230,28 356,80" fill="none" stroke="#4ade80" stroke-opacity="0.35" stroke-width="2" />
-            <!-- Kulaté větrací okénko -->
-            <circle cx="230" cy="56" r="11" fill="#17241d" stroke="#8b623f" stroke-width="2.5" />
+            <polygon points="94,82 230,22 366,82" fill="#3a2e26" stroke="#211913" stroke-width="3" stroke-linejoin="round" />
+            <polyline points="106,79 230,27 354,79" fill="none" stroke="#5c4838" stroke-opacity="0.6" stroke-width="1.5" />
+            <!-- Větrací okénko -->
+            <circle cx="230" cy="56" r="11" fill="#1d1712" stroke="#8b623f" stroke-width="2.5" />
             <line x1="219" y1="56" x2="241" y2="56" stroke="#8b623f" stroke-width="1.5" />
             <line x1="230" y1="45" x2="230" y2="67" stroke="#8b623f" stroke-width="1.5" />
 
-            <!-- Rám dveří -->
-            <rect x="178" y="96" width="104" height="92" rx="6" fill="#2c1b10" />
-            <!-- Tmavý interiér kurníku + teplé světlo uvnitř -->
-            <rect x="184" y="102" width="92" height="84" rx="4" fill="#110c08" />
-            <ellipse id="coopInteriorGlow" cx="230" cy="176" rx="42" ry="18" fill="#fbbf24" opacity="0.16" />
+            <!-- Rám dveří a interiér s lampou -->
+            <rect x="178" y="96" width="104" height="92" rx="5" fill="#2a1b10" />
+            <rect x="184" y="102" width="92" height="84" rx="4" fill="#120d09" />
+            <ellipse id="coopInteriorGlow" cx="230" cy="168" rx="58" ry="34" fill="url(#lampLight)" opacity="0.06" />
 
-            <!-- Malá silueta slepičky uvnitř (vykukuje, když je otevřeno) -->
+            <!-- Slepička -->
             <g id="henSilhouette" transform="translate(214, 152)" opacity="0.9">
-              <ellipse cx="16" cy="22" rx="12" ry="9" fill="#f5e6d3" />
-              <circle cx="25" cy="12" r="6" fill="#f5e6d3" />
-              <polygon points="31,11 36,13 31,15" fill="#f59e0b" />
-              <path d="M22,6 Q25,2 28,6" fill="#ef4444" />
-              <circle cx="27" cy="11" r="1.1" fill="#111" />
+              <ellipse cx="16" cy="22" rx="12" ry="9" fill="#efe3d1" />
+              <circle cx="25" cy="12" r="6" fill="#efe3d1" />
+              <polygon points="31,11 36,13 31,15" fill="#d9952f" />
+              <path d="M22,6 Q25,2 28,6" fill="#c2453a" />
+              <circle cx="27" cy="11" r="1.1" fill="#1a1410" />
             </g>
 
-            <!-- Posuvná dvířka (animovaná v clipPath podle doorPercent) -->
+            <!-- Posuvná dvířka -->
             <g clip-path="url(#doorOpeningClip)">
               <g id="slidingDoor" transform="translate(0, 0)">
                 <rect x="184" y="102" width="92" height="84" fill="url(#doorWood)" stroke="#4a2e18" stroke-width="2" />
                 <line x1="184" y1="123" x2="276" y2="123" stroke="#5c3a1e" stroke-width="1.5" />
                 <line x1="184" y1="144" x2="276" y2="144" stroke="#5c3a1e" stroke-width="1.5" />
                 <line x1="184" y1="165" x2="276" y2="165" stroke="#5c3a1e" stroke-width="1.5" />
-                <!-- Diagonální výztuha -->
-                <line x1="188" y1="106" x2="272" y2="182" stroke="#5c3a1e" stroke-width="3" opacity="0.55" />
-                <!-- Kovové táhlo serva -->
-                <circle cx="230" cy="112" r="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+                <line x1="188" y1="106" x2="272" y2="182" stroke="#5c3a1e" stroke-width="3" opacity="0.5" />
+                <circle cx="230" cy="112" r="4" fill="#c9c6bd" stroke="#3a342c" stroke-width="1.5" />
               </g>
             </g>
 
-            <!-- Dřevěná rampa pro slepice -->
+            <!-- Rampa -->
             <polygon points="184,186 276,186 292,204 168,204" fill="#8b623f" stroke="#4a2e18" stroke-width="1.5" />
             <line x1="180" y1="192" x2="280" y2="192" stroke="#4a2e18" stroke-width="1.5" />
             <line x1="175" y1="198" x2="285" y2="198" stroke="#4a2e18" stroke-width="1.5" />
           </svg>
 
           <div class="stage-overlay">
-            <span class="status-chip" id="doorStatusChip">Načítám...</span>
-            <span class="angle-chip" id="doorAngleChip">0° · 0%</span>
+            <span class="status-chip" id="doorStatusChip">Načítám</span>
+            <span class="angle-chip" id="doorAngleChip">0° · 0 %</span>
           </div>
         </div>
 
-        <!-- Ukazatel otevření -->
-        <div class="door-progress-wrap">
-          <div class="door-progress-meta">
-            <span>Poloha dvířek</span>
-            <span id="doorPctLabel">0 %</span>
+        <div class="door-body">
+          <div class="card-head">
+            <h2 class="card-title">Dvířka kurníku</h2>
+            <span class="next-action" id="nextActionBadge">Další akce se počítá</span>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="doorProgressFill"></div>
+
+          <div class="door-progress-wrap">
+            <div class="door-progress-meta">
+              <span>Poloha dvířek</span>
+              <span class="num" id="doorPctLabel">0 %</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="doorProgressFill"></div>
+            </div>
           </div>
-        </div>
 
-        <!-- Hlavní tlačítka ovládání -->
-        <div class="control-deck">
-          <button class="btn btn-open" id="btnOpen">▲ Otevřít</button>
-          <button class="btn btn-close" id="btnClose">▼ Zavřít</button>
-          <button class="btn btn-stop" id="btnStop">■ STOP</button>
-        </div>
+          <div class="control-deck">
+            <button class="btn btn-lg" id="btnOpen"><svg class="ico"><use href="#i-up"/></svg>Otevřít</button>
+            <button class="btn btn-lg" id="btnClose"><svg class="ico"><use href="#i-down"/></svg>Zavřít</button>
+            <button class="btn btn-lg btn-danger" id="btnStop"><svg class="ico"><use href="#i-stop"/></svg>Stop</button>
+          </div>
 
-        <!-- Přepínač režimů -->
-        <div class="mode-grid">
-          <button class="mode-btn" data-mode="0"><span class="m-ico">⏰</span>Časovač</button>
-          <button class="mode-btn" data-mode="1"><span class="m-ico">☀️</span>Slunce</button>
-          <button class="mode-btn" data-mode="2"><span class="m-ico">✋</span>Manuál</button>
-          <button class="mode-btn lock" data-mode="3"><span class="m-ico">🔒</span>Zámek</button>
+          <div class="section-label">Režim řízení</div>
+          <div class="mode-grid segmented">
+            <button class="mode-btn" data-mode="0"><svg class="ico"><use href="#i-clock"/></svg>Časovač</button>
+            <button class="mode-btn" data-mode="1"><svg class="ico"><use href="#i-sun"/></svg>Slunce</button>
+            <button class="mode-btn" data-mode="2"><svg class="ico"><use href="#i-hand"/></svg>Ručně</button>
+            <button class="mode-btn lock" data-mode="3"><svg class="ico"><use href="#i-lock"/></svg>Zámek</button>
+          </div>
         </div>
       </div>
 
-      <!-- Pravá karta: Telemetrie a Sluneční oblouk -->
-      <div class="card">
-        <div class="telemetry-grid">
-          <!-- Teplota -->
-          <div class="metric-card">
-            <div class="metric-lbl">
-              <span>🌡️ Teplota</span>
-              <span class="tag ok" id="tempTag">OK</span>
+      <!-- Telemetrie -->
+      <div class="side-col">
+        <div class="stat-row">
+          <div class="card stat">
+            <div class="stat-head">
+              <span>Teplota v kurníku</span>
+              <span class="state-text ok" id="tempTag">V normě</span>
             </div>
-            <div class="metric-val" id="tempVal">--.- °C</div>
-            <div class="metric-sub">
-              <span>Min: <b id="tempMinVal">--</b>°</span>
-              <span>Max: <b id="tempMaxVal">--</b>°</span>
-            </div>
-          </div>
-
-          <!-- Čas -->
-          <div class="metric-card">
-            <div class="metric-lbl">
-              <span>🕒 Čas RTC</span>
-              <span class="tag ok" id="dstTag">CET</span>
-            </div>
-            <div class="metric-val" id="timeVal">--:--</div>
-            <div class="metric-sub">
-              <span id="dateVal">----</span>
-              <button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:0.72rem" id="btnSyncNtp">NTP Sync</button>
+            <div class="stat-val num" id="tempVal">–</div>
+            <div class="stat-sub num">
+              <span>Min <b id="tempMinVal">–</b> °C</span>
+              <span>Max <b id="tempMaxVal">–</b> °C</span>
             </div>
           </div>
 
-          <!-- Sluneční oblouk -->
-          <div class="metric-card wide">
-            <div class="metric-lbl">
-              <span>🌅 Sluneční režim & aktivní rozvrh</span>
-              <span class="tag warn" id="activeModeTag">AUTO</span>
+          <div class="card stat">
+            <div class="stat-head">
+              <span>Čas v Arduinu</span>
+              <span class="state-text" id="dstTag">Zimní čas</span>
             </div>
-            <div class="solar-arc-box">
-              <svg class="solar-svg" viewBox="0 0 150 78">
-                <line x1="10" y1="64" x2="140" y2="64" stroke="rgba(148,210,170,0.25)" stroke-width="1.5" stroke-dasharray="3 3" />
-                <path d="M 15 64 A 60 54 0 0 1 135 64" fill="none" stroke="rgba(251,191,36,0.28)" stroke-width="3" />
-                <path id="solarProgressArc" d="M 15 64 A 60 54 0 0 1 75 10" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" />
-                <circle id="solarSunDot" cx="75" cy="10" r="6" fill="#fbbf24" stroke="#fff" stroke-width="1.5" />
-                <text x="15" y="76" font-size="9" fill="#8ea998" text-anchor="middle" id="svgSunrise">--:--</text>
-                <text x="135" y="76" font-size="9" fill="#8ea998" text-anchor="middle" id="svgSunset">--:--</text>
-              </svg>
-              <div class="solar-details">
-                <div class="solar-item"><span>Aktivní otevření</span><b id="effOpenVal">07:00</b></div>
-                <div class="solar-item"><span>Aktivní zavření</span><b id="effCloseVal">19:00</b></div>
-                <div class="solar-item"><span>Východ slunce</span><b id="sunriseVal">--:--</b></div>
-                <div class="solar-item"><span>Západ slunce</span><b id="sunsetVal">--:--</b></div>
-              </div>
+            <div class="stat-val num" id="timeVal">--:--</div>
+            <div class="stat-sub">
+              <span class="num" id="dateVal">–</span>
+              <button class="btn btn-xs" id="btnSyncNtp" title="Synchronizovat čas přes NTP">Sync NTP</button>
             </div>
           </div>
+        </div>
 
-          <!-- Zdraví systému -->
-          <div class="metric-card wide">
-            <div class="metric-lbl">
-              <span>📡 Stav Arduina & Síť</span>
-              <span id="ipLabel" style="font-family:var(--font-mono);font-size:0.75rem">--</span>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Slunce a rozvrh</h2>
+            <span class="card-meta" id="activeModeTag">Časovač</span>
+          </div>
+          <div class="dayline" aria-hidden="true">
+            <div class="dayline-track">
+              <div class="dayline-day" id="daylineDay"></div>
+              <span class="dayline-mark" id="markOpen"></span>
+              <span class="dayline-mark" id="markClose"></span>
+              <span class="dayline-now" id="daylineNow"></span>
             </div>
-            <div class="sys-row">
-              <div class="sys-item"><div class="v" id="rssiVal">--</div><div class="k">Wi-Fi dBm</div></div>
-              <div class="sys-item"><div class="v" id="cloudVal">--</div><div class="k">IoT Cloud</div></div>
-              <div class="sys-item"><div class="v" id="cyclesVal">0</div><div class="k">Cyklů dveří</div></div>
-              <div class="sys-item"><div class="v" id="uptimeVal">0m</div><div class="k">Doba běhu</div></div>
-            </div>
+            <div class="dayline-scale num"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+          </div>
+          <div class="solar-details">
+            <div class="solar-item"><span>Otevření</span><b class="num" id="effOpenVal">07:00</b></div>
+            <div class="solar-item"><span>Zavření</span><b class="num" id="effCloseVal">19:00</b></div>
+            <div class="solar-item"><span>Východ slunce</span><b class="num" id="sunriseVal">--:--</b></div>
+            <div class="solar-item"><span>Západ slunce</span><b class="num" id="sunsetVal">--:--</b></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Arduino a síť</h2>
+            <span class="card-meta mono" id="ipLabel">–</span>
+          </div>
+          <div class="sys-row">
+            <div class="sys-item"><div class="v num" id="rssiVal">–</div><div class="k">Wi-Fi signál</div></div>
+            <div class="sys-item"><div class="v" id="cloudVal">–</div><div class="k">IoT Cloud</div></div>
+            <div class="sys-item"><div class="v num" id="cyclesVal">0</div><div class="k">Cyklů dvířek</div></div>
+            <div class="sys-item"><div class="v num" id="uptimeVal">–</div><div class="k">Doba běhu</div></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 24h Graf teploty -->
+    <!-- Graf teploty -->
     <section class="card chart-card">
       <div class="card-head">
-        <span class="card-title">📈 Vývoj teploty v kurníku (24 hodin)</span>
-        <div style="display:flex;gap:8px;align-items:center">
-          <span class="tag cold">Mráz &lt; <span id="chartFrostLbl">0</span>°C</span>
-          <span class="tag hot">Horko &gt; <span id="chartHeatLbl">33</span>°C</span>
-          <button class="btn btn-ghost btn-sm" id="btnResetMinMax">Vynulovat Min/Max</button>
+        <h2 class="card-title">Teplota za posledních 24 hodin</h2>
+        <div class="chart-tools">
+          <span class="legend-item"><span class="sw-night"></span>Noc</span>
+          <span class="legend-item"><span class="sw-line cold"></span><span>Mráz pod <span class="num" id="chartFrostLbl">0</span> °C</span></span>
+          <span class="legend-item"><span class="sw-line hot"></span><span>Horko nad <span class="num" id="chartHeatLbl">33</span> °C</span></span>
+          <button class="btn btn-sm" id="btnResetMinMax">Vynulovat min a max</button>
         </div>
       </div>
       <div class="chart-wrap">
@@ -250,265 +277,266 @@
       </div>
     </section>
 
-    <!-- Navigační záložky -->
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="schedule">📅 Rozvrh & Slunce</button>
-      <button class="tab-btn" data-tab="hardware">⚙️ Servo & Hardware</button>
-      <button class="tab-btn" data-tab="logs">📜 Protokol událostí</button>
-      <button class="tab-btn" data-tab="connection">🌐 Připojení (Internet / LAN)</button>
+    <!-- Záložky -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="schedule"><svg class="ico"><use href="#i-calendar"/></svg>Rozvrh a slunce</button>
+      <button class="tab-btn" data-tab="hardware"><svg class="ico"><use href="#i-sliders"/></svg>Servo a hardware</button>
+      <button class="tab-btn" data-tab="logs"><svg class="ico"><use href="#i-list"/></svg>Protokol událostí</button>
+      <button class="tab-btn" data-tab="connection"><svg class="ico"><use href="#i-wifi"/></svg>Připojení</button>
     </nav>
 
-    <!-- ZÁLOŽKA 1: Rozvrh & Astronomický režim -->
+    <!-- Záložka 1: Rozvrh a slunce -->
     <section class="card tab-panel active" id="tab-schedule">
       <div class="form-grid">
         <div class="form-section">
-          <h3>⏰ Časový rozvrh (režim Časovač)</h3>
+          <h3>Pevný rozvrh</h3>
+          <p class="section-hint">Platí v režimu Časovač</p>
           <div class="field-row">
             <div class="field">
-              <label for="inOpenTime">Čas otevření</label>
+              <label for="inOpenTime">Otevřít v</label>
               <input type="time" id="inOpenTime" value="07:00" />
             </div>
             <div class="field">
-              <label for="inCloseTime">Čas zavření</label>
+              <label for="inCloseTime">Zavřít v</label>
               <input type="time" id="inCloseTime" value="19:00" />
             </div>
           </div>
-          <div class="toggle-row" style="margin-top:8px">
+          <div class="toggle-row">
             <div class="toggle-info">
-              <b>Automatický letní / zimní čas (EU DST)</b>
-              <span>Přepíná CET (+1h) a CEST (+2h) automaticky bez zásahu</span>
+              <b>Letní a zimní čas automaticky</b>
+              <span>Přepíná mezi CET a CEST podle pravidel EU</span>
             </div>
             <label class="switch"><input type="checkbox" id="inAutoDST" checked /><span class="slider"></span></label>
           </div>
           <div class="toggle-row">
             <div class="toggle-info">
-              <b>🐔 Kontrola opozdilých slepic (Double-Close)</b>
-              <span>Po večerním zavření ještě jednou krátce pootevře pro opozdilce</span>
+              <b>Druhé zavření pro opozdilé slepice</b>
+              <span>Po večerním zavření dvířka ještě jednou krátce pootevře</span>
             </div>
             <label class="switch"><input type="checkbox" id="inStragglerEnabled" /><span class="slider"></span></label>
           </div>
-          <div class="field-row" style="margin-top:10px">
+          <div class="field-row field-row-top">
             <div class="field">
-              <label for="inStragglerWait">Čekání po zavření (min)</label>
+              <label for="inStragglerWait">Čekat po zavření (min)</label>
               <input type="number" id="inStragglerWait" min="1" max="30" value="5" />
             </div>
             <div class="field">
-              <label for="inStragglerOpen">Doba pootevření (min)</label>
+              <label for="inStragglerOpen">Nechat pootevřeno (min)</label>
               <input type="number" id="inStragglerOpen" min="1" max="15" value="3" />
             </div>
           </div>
         </div>
 
         <div class="form-section">
-          <h3>☀️ Astronomický režim (Východ / Západ slunce)</h3>
+          <h3>Podle slunce</h3>
+          <p class="section-hint">Platí v režimu Slunce, východ a západ se počítají z polohy</p>
           <div class="field">
-            <label for="cityPreset">Rychlý výběr města v ČR</label>
-            <div style="display:flex;gap:8px">
+            <label for="cityPreset">Město</label>
+            <div class="input-group">
               <select id="cityPreset">
-                <option value="">-- Vyberte město nebo zadejte GPS --</option>
-                <option value="50.0755,14.4378">Praha (50.08°N, 14.44°E)</option>
-                <option value="49.1951,16.6068">Brno (49.20°N, 16.61°E)</option>
-                <option value="49.8209,18.2625">Ostrava (49.82°N, 18.26°E)</option>
-                <option value="49.7384,13.3736">Plzeň (49.74°N, 13.37°E)</option>
-                <option value="49.5938,17.2509">Olomouc (49.59°N, 17.25°E)</option>
-                <option value="50.7663,15.0543">Liberec (50.77°N, 15.05°E)</option>
-                <option value="48.9745,14.4743">České Budějovice (48.97°N, 14.47°E)</option>
-                <option value="50.2104,15.8252">Hradec Králové (50.21°N, 15.83°E)</option>
-                <option value="49.8209,15.4729">Střed ČR (49.82°N, 15.47°E)</option>
+                <option value="">Vyberte město nebo zadejte souřadnice</option>
+                <option value="50.0755,14.4378">Praha (50.08° N, 14.44° E)</option>
+                <option value="49.1951,16.6068">Brno (49.20° N, 16.61° E)</option>
+                <option value="49.8209,18.2625">Ostrava (49.82° N, 18.26° E)</option>
+                <option value="49.7384,13.3736">Plzeň (49.74° N, 13.37° E)</option>
+                <option value="49.5938,17.2509">Olomouc (49.59° N, 17.25° E)</option>
+                <option value="50.7663,15.0543">Liberec (50.77° N, 15.05° E)</option>
+                <option value="48.9745,14.4743">České Budějovice (48.97° N, 14.47° E)</option>
+                <option value="50.2104,15.8252">Hradec Králové (50.21° N, 15.83° E)</option>
+                <option value="49.8209,15.4729">Střed ČR (49.82° N, 15.47° E)</option>
               </select>
-              <button class="btn btn-ghost btn-sm" id="btnGeo" title="Načíst polohu z prohlížeče">📍 GPS</button>
+              <button class="btn" id="btnGeo" title="Načíst polohu z prohlížeče"><svg class="ico"><use href="#i-pin"/></svg>Moje poloha</button>
             </div>
           </div>
           <div class="field-row">
             <div class="field">
-              <label for="inLat">Zeměpisná šířka (Lat)</label>
+              <label for="inLat">Zeměpisná šířka</label>
               <input type="number" id="inLat" step="0.0001" value="49.8209" />
             </div>
             <div class="field">
-              <label for="inLon">Zeměpisná délka (Lon)</label>
+              <label for="inLon">Zeměpisná délka</label>
               <input type="number" id="inLon" step="0.0001" value="15.4729" />
             </div>
           </div>
           <div class="field">
-            <label>Posun otevření od východu slunce <span id="lblSunriseOff">+15 min</span></label>
-            <div class="range-wrap">
-              <input type="range" id="inSunriseOff" min="-90" max="90" value="15" />
-            </div>
+            <label for="inSunriseOff">Otevřít po východu slunce <span class="val" id="lblSunriseOff">+15 min</span></label>
+            <input type="range" id="inSunriseOff" min="-90" max="90" value="15" />
           </div>
           <div class="field">
-            <label>Posun zavření od západu slunce <span id="lblSunsetOff">+20 min</span></label>
-            <div class="range-wrap">
-              <input type="range" id="inSunsetOff" min="-90" max="90" value="20" />
-            </div>
+            <label for="inSunsetOff">Zavřít po západu slunce <span class="val" id="lblSunsetOff">+20 min</span></label>
+            <input type="range" id="inSunsetOff" min="-90" max="90" value="20" />
           </div>
         </div>
       </div>
       <div class="actions-bar">
-        <button class="btn btn-open" id="btnSaveSchedule">💾 Uložit rozvrh a slunce</button>
+        <button class="btn btn-primary" id="btnSaveSchedule"><svg class="ico"><use href="#i-save"/></svg>Uložit rozvrh</button>
       </div>
     </section>
 
-    <!-- ZÁLOŽKA 2: Servo, Kalibrace, LED Matice & Alarmy -->
+    <!-- Záložka 2: Servo a hardware -->
     <section class="card tab-panel" id="tab-hardware">
       <div class="form-grid">
         <div class="form-section">
-          <h3>🔧 Kalibrace serva & Soft-Start</h3>
+          <h3>Kalibrace serva</h3>
+          <p class="section-hint">Krajní polohy a rychlost plynulého rozjezdu</p>
           <div class="field">
-            <label>Úhel OTEVŘENO <span id="lblAngleOpen">120°</span></label>
+            <label for="inAngleOpen">Úhel při otevření <span class="val" id="lblAngleOpen">120°</span></label>
             <input type="range" id="inAngleOpen" min="0" max="180" value="120" />
           </div>
           <div class="field">
-            <label>Úhel ZAVŘENO <span id="lblAngleClosed">0°</span></label>
+            <label for="inAngleClosed">Úhel při zavření <span class="val" id="lblAngleClosed">0°</span></label>
             <input type="range" id="inAngleClosed" min="0" max="180" value="0" />
           </div>
           <div class="field">
-            <label>Rychlost pohybu (vyšší = pomalejší a tišší) <span id="lblSpeed">22 ms/°</span></label>
+            <label for="inSpeed">Rychlost pohybu, vyšší je pomalejší a tišší <span class="val" id="lblSpeed">22 ms/°</span></label>
             <input type="range" id="inSpeed" min="10" max="60" value="22" />
           </div>
-          <div class="field" style="padding-top:10px;border-top:1px solid var(--border)">
-            <label>Živý testovací posuvník serva <span id="lblLiveAngle">0°</span></label>
+          <div class="field field-divided">
+            <label for="inLiveAngle">Vyzkoušet úhel naživo <span class="val" id="lblLiveAngle">0°</span></label>
             <div class="range-wrap">
               <input type="range" id="inLiveAngle" min="0" max="180" value="0" />
-              <button class="btn btn-ghost btn-sm" id="btnSendAngle">Pohnout</button>
+              <button class="btn btn-sm" id="btnSendAngle">Pohnout</button>
             </div>
           </div>
-          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-            <button class="btn btn-ghost btn-sm" id="btnTestCycle">🔄 Testovací cyklus dveří</button>
-            <button class="btn btn-ghost btn-sm" id="btnToggleRelay">⚡ Přepnout pomocné relé</button>
+          <div class="button-row">
+            <button class="btn btn-sm" id="btnTestCycle"><svg class="ico"><use href="#i-repeat"/></svg>Testovací cyklus</button>
+            <button class="btn btn-sm" id="btnToggleRelay"><svg class="ico"><use href="#i-zap"/></svg>Přepnout pomocné relé</button>
           </div>
         </div>
 
         <div class="form-section">
-          <h3>🛡️ Alarmy, Teploměr & LED matice (UNO R4)</h3>
+          <h3>Výstrahy, teploměr a LED matice</h3>
+          <p class="section-hint">Limity pro upozornění a chování displeje na desce</p>
           <div class="field-row">
             <div class="field">
-              <label for="inFrostC">Výstraha mrazu (°C)</label>
+              <label for="inFrostC">Mráz pod (°C)</label>
               <input type="number" id="inFrostC" step="0.5" value="0.0" />
             </div>
             <div class="field">
-              <label for="inHeatC">Výstraha horka (°C)</label>
+              <label for="inHeatC">Horko nad (°C)</label>
               <input type="number" id="inHeatC" step="0.5" value="33.0" />
             </div>
           </div>
           <div class="field">
-            <label for="inTempOff">Kalibrace teploměru DS3231 (°C offset)</label>
+            <label for="inTempOff">Korekce teploměru DS3231 (°C)</label>
             <input type="number" id="inTempOff" step="0.1" min="-10" max="10" value="0.0" />
           </div>
           <div class="toggle-row">
             <div class="toggle-info">
-              <b>12×8 LED matice na desce UNO R4 WiFi</b>
-              <span>Zobrazuje ikony dveří, animaci pohybu a stav Wi-Fi/Cloudu</span>
+              <b>LED matice 12 × 8</b>
+              <span>Ukazuje stav dvířek, pohyb a připojení Wi-Fi a cloudu</span>
             </div>
             <label class="switch"><input type="checkbox" id="inLedEnabled" checked /><span class="slider"></span></label>
           </div>
           <div class="toggle-row">
             <div class="toggle-info">
-              <b>Noční tma na LED matici (21:00–06:00)</b>
-              <span>Při zavřených dveřích v noci zhasne LEDky, aby nerušily slepice</span>
+              <b>Zhasnout matici v noci (21:00–6:00)</b>
+              <span>Při zavřených dvířkách nesvítí, aby nerušila slepice</span>
             </div>
             <label class="switch"><input type="checkbox" id="inLedNightOff" checked /><span class="slider"></span></label>
           </div>
           <div class="toggle-row">
             <div class="toggle-info">
-              <b>Automatický ohřev vody (relé při mrazu)</b>
-              <span>Zapne volitelné relé na pinu 4, když teplota klesne pod limit mrazu</span>
+              <b>Ohřev vody při mrazu</b>
+              <span>Zapne relé na pinu 4, když teplota klesne pod limit mrazu</span>
             </div>
             <label class="switch"><input type="checkbox" id="inAuxFrost" checked /><span class="slider"></span></label>
           </div>
         </div>
       </div>
       <div class="actions-bar">
-        <button class="btn btn-ghost" id="btnTestNotify">🔔 Test Discord / ntfy notifikace</button>
-        <button class="btn btn-open" id="btnSaveHardware">💾 Uložit nastavení hardwaru</button>
+        <button class="btn" id="btnTestNotify"><svg class="ico"><use href="#i-bell"/></svg>Poslat testovací notifikaci</button>
+        <button class="btn btn-primary" id="btnSaveHardware"><svg class="ico"><use href="#i-save"/></svg>Uložit nastavení</button>
       </div>
     </section>
 
-    <!-- ZÁLOŽKA 3: Protokol událostí -->
+    <!-- Záložka 3: Protokol událostí -->
     <section class="card tab-panel" id="tab-logs">
       <div class="log-controls">
-        <div class="filter-pills">
+        <div class="filter-pills segmented segmented-sm">
           <button class="pill-btn active" data-filter="ALL">Vše</button>
-          <button class="pill-btn" data-filter="D">Dveře</button>
+          <button class="pill-btn" data-filter="D">Dvířka</button>
           <button class="pill-btn" data-filter="W">Varování</button>
           <button class="pill-btn" data-filter="E">Chyby</button>
           <button class="pill-btn" data-filter="I">Systém</button>
         </div>
-        <button class="btn btn-ghost btn-sm" id="btnExportCsv">⬇ Exportovat CSV</button>
+        <button class="btn btn-sm" id="btnExportCsv"><svg class="ico"><use href="#i-download"/></svg>Exportovat CSV</button>
       </div>
       <div class="event-list" id="eventList">
-        <div class="event-item"><span class="event-time">--:--</span><span>Čekám na data...</span></div>
+        <div class="event-item"><span class="event-time">--:--</span><span></span><span class="event-msg muted">Čekám na data</span></div>
       </div>
     </section>
 
-    <!-- ZÁLOŽKA 4: Připojení -->
+    <!-- Záložka 4: Připojení -->
     <section class="card tab-panel" id="tab-connection">
       <div class="conn-cards">
-        <div class="conn-option" data-conn="firebase">
-          <h4>🔥 Internet ZDARMA (Firebase + GitHub Pages)</h4>
-          <p><b>Doporučeno!</b> Plný přístup odkudkoliv na světě zdarma (0 Kč), bez zapnutého PC doma. Včetně grafu, kalibrace i Astro.</p>
-        </div>
-        <div class="conn-option" data-conn="local">
-          <h4>📡 Přímé lokální API (domácí Wi-Fi)</h4>
-          <p>Připojení přímo na IP adresu Arduina (např. http://192.168.1.42) ve stejné Wi-Fi síti.</p>
-        </div>
-        <div class="conn-option" data-conn="demo">
-          <h4>🎮 Interaktivní Demo simulátor</h4>
-          <p>Okamžité vyzkoušení všech funkcí dashboardu, animací a grafů bez připojeného hardwaru.</p>
-        </div>
+        <button class="conn-option" data-conn="firebase">
+          <span class="conn-head"><svg class="ico"><use href="#i-globe"/></svg><span class="conn-title">Firebase přes internet</span></span>
+          <span class="conn-desc">Ovládání odkudkoliv přes Firebase Realtime Database a GitHub Pages, bez počítače zapnutého doma</span>
+        </button>
+        <button class="conn-option" data-conn="local">
+          <span class="conn-head"><svg class="ico"><use href="#i-wifi"/></svg><span class="conn-title">Lokální Wi-Fi</span></span>
+          <span class="conn-desc">Přímé spojení na IP adresu Arduina ve stejné Wi-Fi síti, například http://192.168.1.42</span>
+        </button>
+        <button class="conn-option" data-conn="demo">
+          <span class="conn-head"><svg class="ico"><use href="#i-play"/></svg><span class="conn-title">Demo simulátor</span></span>
+          <span class="conn-desc">Ovládání, graf i nastavení bez připojeného hardwaru</span>
+        </button>
       </div>
 
-      <div class="form-section" id="firebaseBox" style="margin-bottom:12px">
-        <h3>🔥 Připojení k Firebase Realtime Database (uloží se jen v tomto prohlížeči)</h3>
+      <div class="conn-section" id="firebaseBox">
+        <h3>Firebase</h3>
+        <p class="section-hint">Adresa a klíč se uloží jen v tomto prohlížeči, nikdy na GitHub</p>
         <div class="field-row">
           <div class="field">
-            <label for="inFbUrl">Firebase Database URL</label>
+            <label for="inFbUrl">Database URL</label>
             <input type="text" id="inFbUrl" placeholder="https://vas-projekt-default-rtdb.europe-west1.firebasedatabase.app" />
           </div>
           <div class="field">
-            <label for="inFbKey">Tajný klíč (stejný jako FIREBASE_KEY v config.h)</label>
-            <input type="password" id="inFbKey" placeholder="kurnik-tajny-klic-..." />
+            <label for="inFbKey">Tajný klíč (FIREBASE_KEY z config.h)</label>
+            <input type="password" id="inFbKey" placeholder="kurnik-tajny-klic" />
           </div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-          <button class="btn btn-open btn-sm" id="btnSaveFirebase">🔥 Připojit přes Firebase</button>
-          <span style="font-size:0.78rem;color:var(--text-muted);align-self:center">Klíč se ukládá pouze do vašeho mobilu/PC (nikdy na GitHub).</span>
+        <div class="button-row">
+          <button class="btn btn-primary" id="btnSaveFirebase">Připojit přes Firebase</button>
         </div>
       </div>
 
-      <div class="form-section" id="localUrlBox" style="margin-bottom:12px">
-        <h3>🔗 Adresa Arduino lokálního API (domácí Wi-Fi)</h3>
+      <div class="conn-section" id="localUrlBox">
+        <h3>Lokální Wi-Fi</h3>
+        <p class="section-hint">IP adresu najdete v Serial Monitoru po startu Arduina</p>
         <div class="field">
-          <label for="inLocalUrl">IP adresa Arduina ze Serial Monitoru</label>
-          <div style="display:flex;gap:8px">
+          <label for="inLocalUrl">Adresa Arduina</label>
+          <div class="input-group">
             <input type="text" id="inLocalUrl" placeholder="http://192.168.1.42" />
-            <button class="btn btn-open btn-sm" id="btnSaveLocalUrl">Připojit lokálně</button>
+            <button class="btn" id="btnSaveLocalUrl">Připojit lokálně</button>
           </div>
         </div>
       </div>
 
-      <div class="form-section">
-        <h3>ℹ️ Jak spustit vlastní web 100 % ZDARMA na GitHub Pages + Firebase</h3>
-        <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.65">
-          1. Na <b>console.firebase.google.com</b> vytvořte zdarma projekt (plán Spark = 0 Kč, bez karty) → zapněte <b>Realtime Database</b> (Evropa) a v <b>Rules</b> nastavte přístup jen pod <code>/kurnik/$secretKey</code>.<br/>
-          2. V souboru <code>config.h</code> v Arduinu nastavte <code>#define ENABLE_FIREBASE 1</code>, vyplňte <code>FIREBASE_HOST</code> a vlastní dlouhý <code>FIREBASE_KEY</code> a nahrajte do Arduina.<br/>
-          3. Složku <code>web/public/</code> nahrajte na <b>GitHub</b> a zapněte <b>Settings → Pages</b> — získáte trvalou HTTPS adresu (<code>https://jmeno.github.io/kurnik/</code>).<br/>
-          4. Na mobilu otevřete svůj web, v této záložce jednou zadejte Firebase URL + Tajný klíč a máte <b>100 % plné ovládání odkudkoliv na světě!</b>
-        </p>
+      <div class="conn-section">
+        <h3>Jak zprovoznit vlastní web na GitHub Pages a Firebase</h3>
+        <ol class="guide">
+          <li>Na <b>console.firebase.google.com</b> vytvořte projekt, zapněte <b>Realtime Database</b> v Evropě a v <b>Rules</b> povolte přístup jen pod <code>/kurnik/$secretKey</code>.</li>
+          <li>V souboru <code>config.h</code> nastavte <code>#define ENABLE_FIREBASE 1</code>, vyplňte <code>FIREBASE_HOST</code> a vlastní dlouhý <code>FIREBASE_KEY</code> a nahrajte program do Arduina.</li>
+          <li>Složku <code>web/public/</code> nahrajte na <b>GitHub</b> a zapněte <b>Settings → Pages</b>. Získáte trvalou HTTPS adresu, například <code>https://jmeno.github.io/kurnik/</code>.</li>
+          <li>Na mobilu otevřete svůj web a v této záložce jednou zadejte Database URL a tajný klíč. Potom dvířka ovládáte odkudkoliv.</li>
+        </ol>
       </div>
     </section>
   </div>
 
-  <!-- PIN Modální okno -->
+  <!-- PIN -->
   <div class="modal-backdrop" id="pinModal">
-    <div class="modal">
-      <h3>🔐 Zadejte PIN kurníku</h3>
-      <p>Tento web je chráněn PIN kódem proti neoprávněnému ovládání dveří z internetu.</p>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+      <h3 id="pinTitle">Zadejte PIN</h3>
+      <p>Ovládání dvířek přes internet je chráněné PIN kódem.</p>
       <div class="field">
-        <input type="password" id="inPinCode" placeholder="Zadejte PIN..." autocomplete="off" />
+        <input type="password" id="inPinCode" placeholder="PIN" autocomplete="off" inputmode="numeric" />
       </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-        <button class="btn btn-ghost btn-sm" id="btnPinCancel">Zrušit</button>
-        <button class="btn btn-open btn-sm" id="btnPinSubmit">Odemknout</button>
+      <div class="modal-actions">
+        <button class="btn" id="btnPinCancel">Zrušit</button>
+        <button class="btn btn-primary" id="btnPinSubmit">Odemknout</button>
       </div>
     </div>
   </div>
