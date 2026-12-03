@@ -539,6 +539,12 @@
     $("skyTop").setAttribute("stop-color", topC);
     $("skyBot").setAttribute("stop-color", botC);
     $("starsGroup").setAttribute("opacity", String(starsOp));
+    if ($("cloudsGroup")) $("cloudsGroup").setAttribute("opacity", isNight ? "0.05" : "0.24");
+    if ($("celestialHalo")) {
+      $("celestialHalo").setAttribute("cx", bodyX.toFixed(1));
+      $("celestialHalo").setAttribute("cy", bodyY.toFixed(1));
+      $("celestialHalo").setAttribute("opacity", isNight ? "0.18" : "0.55");
+    }
     $("celestialBody").setAttribute("fill", bodyC);
     $("celestialBody").setAttribute("cx", bodyX.toFixed(1));
     $("celestialBody").setAttribute("cy", bodyY.toFixed(1));
@@ -574,6 +580,25 @@
 
     const openMin = parseHM(d.effOpen);
     const closeMin = parseHM(d.effClose);
+
+    // 24h vizuální časová osa dne na kartě Rozvrh
+    const pct24 = (m) => `${((Math.max(0, Math.min(1440, m)) / 1440) * 100).toFixed(2)}%`;
+    if ($("timelineSun")) {
+      $("timelineSun").style.left = pct24(srMin);
+      $("timelineSun").style.width = pct24(Math.max(0, ssMin - srMin));
+    }
+    if ($("timelineOpen") && openMin !== null && closeMin !== null) {
+      if (openMin <= closeMin) {
+        $("timelineOpen").style.left = pct24(openMin);
+        $("timelineOpen").style.width = pct24(Math.max(20, closeMin - openMin));
+      } else {
+        $("timelineOpen").style.left = pct24(openMin);
+        $("timelineOpen").style.width = pct24(1440 - openMin);
+      }
+    }
+    if ($("timelineNow")) {
+      $("timelineNow").style.left = pct24(nowMin);
+    }
 
     // Odpočet do další akce dvířek
     const badge = $("nextActionBadge");
@@ -808,29 +833,38 @@
     chip.textContent = DOOR_TEXT[ds] || d.doorStateText || "Neznámý stav";
     chip.className = "status-chip " + (ds === 2 ? "open" : moving ? "moving" : ds >= 4 ? "stopped" : "");
     const pct = Math.max(0, Math.min(100, Number(d.doorPercent) || 0));
-    $("doorAngleChip").textContent = `${d.currentAngle ?? 0}° · ${pct} %`;
-    $("doorPctLabel").textContent = `${pct} %`;
+    $("doorAngleChip").textContent = `${d.currentAngle ?? 0}°`;
+    $("doorPctLabel").textContent = `${pct}%`;
     const fill = $("doorProgressFill");
     fill.style.width = `${pct}%`;
+    if ($("doorRingFg")) {
+      const circ = 2 * Math.PI * 21; // ~131.95
+      $("doorRingFg").style.strokeDasharray = circ.toFixed(1);
+      $("doorRingFg").style.strokeDashoffset = (circ * (1 - pct / 100)).toFixed(1);
+    }
 
     // Režimy & hlavičky rozbalovacích oken
     document.querySelectorAll(".mode-btn").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.mode) === Number(d.mode));
     });
     const modeLabel = MODE_TEXT[d.mode] || d.modeText || "AUTO";
-    $("activeModeTag").textContent = modeLabel;
+    $("activeModeTag").textContent = `Režim ${modeLabel}`;
     if ($("sumControl")) $("sumControl").textContent = modeLabel;
-    if ($("fwVerLabel")) $("fwVerLabel").textContent = d.version ? `v${d.version} · Přehled kurníku` : "Přehled kurníku";
+    if ($("fwVerLabel")) $("fwVerLabel").textContent = d.version ? `v${d.version} · Chytrý kurník` : "Chytrý kurník";
 
     // Rozvrh
     if ($("effScheduleSummary")) {
       $("effScheduleSummary").textContent = `${d.effOpen || "--:--"} → ${d.effClose || "--:--"}`;
     }
 
-    // Teplota + 24h průměr
-    $("tempVal").textContent = `${fmtTemp(d.temp)} °C`;
+    // Teplota + barevný posuvník + 24h průměr
+    $("tempVal").textContent = `${fmtTemp(d.temp)}°`;
     $("tempMinVal").textContent = fmtTemp(d.tempMin ?? d.temp);
     $("tempMaxVal").textContent = fmtTemp(d.tempMax ?? d.temp);
+    if ($("tempBarDot")) {
+      const tPos = Math.max(4, Math.min(96, ((Number(d.temp) + 5) / 40) * 100));
+      $("tempBarDot").style.left = `${tPos.toFixed(1)}%`;
+    }
     const tTag = $("tempTag");
     if (d.alertFrost) { tTag.className = "tag cold"; tTag.textContent = "MRÁZ"; }
     else if (d.alertHeat) { tTag.className = "tag hot"; tTag.textContent = "HORKO"; }
@@ -851,23 +885,33 @@
     $("dateVal").textContent = fmtDate(d.date);
     $("dstTag").textContent = d.isDST ? "CEST" : "CET";
     if ($("rtcHealthBadge")) {
-      $("rtcHealthBadge").textContent = d.rtcHealthy === false ? "⚠️ Záloha" : "RTC OK";
+      $("rtcHealthBadge").textContent = d.rtcHealthy === false ? "Záloha" : "RTC OK";
       $("rtcHealthBadge").style.color = d.rtcHealthy === false ? "var(--amber)" : "var(--accent)";
     }
 
-    // Síť Arduina & statistiky
+    // Síť Arduina + 4-sloupcový Wi-Fi indikátor & Cloud badge
     $("ipLabel").textContent = d.ip || "–";
     const rssi = Number(d.wifiRssi);
     $("rssiVal").textContent = rssi ? `${rssi} dBm` : "–";
-    if ($("rssiQual")) {
-      if (!rssi) $("rssiQual").textContent = "Wi-Fi signál";
-      else if (rssi >= -60) $("rssiQual").textContent = "Wi-Fi Výborný";
-      else if (rssi >= -72) $("rssiQual").textContent = "Wi-Fi Dobrý";
-      else $("rssiQual").textContent = "Wi-Fi Slabý";
+    let barsOn = 0, barCls = "weak", qualTxt = "Wi-Fi signál";
+    if (rssi) {
+      if (rssi >= -58)      { barsOn = 4; barCls = "good"; qualTxt = "Výborný signál"; }
+      else if (rssi >= -68) { barsOn = 3; barCls = "good"; qualTxt = "Dobrý signál"; }
+      else if (rssi >= -78) { barsOn = 2; barCls = "mid";  qualTxt = "Střední signál"; }
+      else                  { barsOn = 1; barCls = "weak"; qualTxt = "Slabý signál"; }
     }
+    if ($("rssiQual")) $("rssiQual").textContent = qualTxt;
+    if ($("wifiBars")) {
+      $("wifiBars").className = `wifi-bars ${barCls}`;
+      $("wifiBars").querySelectorAll("span").forEach((sp, idx) => sp.classList.toggle("on", idx < barsOn));
+    }
+
     const cloud = $("cloudVal");
     cloud.textContent = d.cloudConnected ? "ONLINE" : "OFFLINE";
     cloud.style.color = d.cloudConnected ? "var(--accent)" : "var(--danger)";
+    if ($("cloudBadgeBox")) {
+      $("cloudBadgeBox").className = `ico-badge ${d.cloudConnected ? "green" : "red"}`;
+    }
     $("cyclesVal").textContent = d.totalCycles ?? 0;
     $("uptimeVal").textContent = fmtUptime(d.uptimeSec);
 
@@ -875,7 +919,7 @@
     if ($("sunBriefVal")) $("sunBriefVal").textContent = sunStr;
     if ($("sumSun")) $("sumSun").textContent = sunStr;
     if ($("sumHw") && d.settings) $("sumHw").textContent = `${d.settings.angleClosed ?? 0}°–${d.settings.angleOpen ?? 120}°`;
-    if ($("sumLogs")) $("sumLogs").textContent = `${(d.events || []).length} záznamů`;
+    if ($("sumLogs")) $("sumLogs").textContent = String((d.events || []).length);
 
     drawTempChart(d);
     renderLogs(d.events);
@@ -931,6 +975,14 @@
 
     $("btnRefresh").onclick = () => { fetchStatus(); toast("Data obnovena"); };
     $("connPill").onclick = openConnDrawer;
+    if ($("ipLabel")) {
+      $("ipLabel").onclick = () => {
+        const ip = $("ipLabel").textContent;
+        if (ip && ip !== "--" && ip !== "–" && navigator.clipboard) {
+          navigator.clipboard.writeText(ip).then(() => toast(`IP zkopírována: ${ip}`)).catch(() => {});
+        }
+      };
+    }
 
     // Ovládací tlačítka dveří (v rozbalovacím okně)
     $("btnOpen").onclick = () => sendAction("control", { action: "open" });
