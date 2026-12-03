@@ -464,9 +464,19 @@
   // ==========================================================================
   // VYKRESLENÍ UI (SVG kurník, Solar Arc, 24h Graf, Formuláře, Logy)
   // ==========================================================================
+  function openConnDrawer() {
+    const d = $("drawerConn");
+    if (d) {
+      d.open = true;
+      d.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+  window.__openConnDrawer = openConnDrawer;
+
   function updateConnUI(isOnline = true, errMsg = "") {
     const dot = $("connDot");
     const lbl = $("connLabel");
+    const sum = $("sumConn");
 
     document.querySelectorAll(".conn-option").forEach((el) => {
       el.classList.toggle("active", el.dataset.conn === state.connMode);
@@ -474,21 +484,22 @@
 
     if (state.connMode === "demo") {
       dot.className = "dot demo";
-      lbl.textContent = "Demo simulátor";
+      lbl.textContent = "Demo";
+      if (sum) sum.textContent = "Demo";
     } else if (isOnline) {
       dot.className = "dot online";
-      if (state.connMode === "firebase") lbl.textContent = "Firebase";
-      else if (state.connMode === "cloud") lbl.textContent = "Cloud";
-      else lbl.textContent = "Lokální Wi-Fi";
+      const txt = state.connMode === "firebase" ? "Firebase" : state.connMode === "cloud" ? "Cloud" : "Wi-Fi";
+      lbl.textContent = txt;
+      if (sum) sum.textContent = txt + " OK";
     } else {
       dot.className = "dot offline";
       lbl.textContent = "Offline";
+      if (sum) sum.textContent = "Offline";
       if (errMsg) {
         $("alertStack").innerHTML = `
           <div class="banner heat">
-            ${icon("alert")}
-            <span class="banner-text">Nepodařilo se připojit: ${escapeHtml(errMsg)}</span>
-            <button class="btn btn-sm" onclick="document.querySelector('[data-tab=connection]').click()">Nastavit připojení</button>
+            <span class="banner-text">⚠️ ${escapeHtml(errMsg)}</span>
+            <button onclick="window.__openConnDrawer()">Připojení</button>
           </div>`;
       }
     }
@@ -538,31 +549,40 @@
     const srMin = parseHM(d.sunrise) ?? 390;
     const ssMin = parseHM(d.sunset) ?? 1140;
 
+    if ($("svgSunrise")) $("svgSunrise").textContent = d.sunrise || "--:--";
+    if ($("svgSunset")) $("svgSunset").textContent = d.sunset || "--:--";
     $("sunriseVal").textContent = d.sunrise || "--:--";
     $("sunsetVal").textContent = d.sunset || "--:--";
     $("effOpenVal").textContent = d.effOpen || "--:--";
     $("effCloseVal").textContent = d.effClose || "--:--";
 
-    // Denní dráha 0–24 h: světlý úsek je den, zbytek noc, značky ukazují otevření a zavření
-    const pctOf = (m) => `${((m / 1440) * 100).toFixed(2)}%`;
-    $("daylineDay").style.left = pctOf(srMin);
-    $("daylineDay").style.width = pctOf(Math.max(0, ssMin - srMin));
+    // Sluneční oblouk SVG
+    if ($("solarSunDot") && $("solarProgressArc")) {
+      let progress = 0;
+      if (nowMin <= srMin) progress = 0;
+      else if (nowMin >= ssMin) progress = 1;
+      else progress = (nowMin - srMin) / Math.max(1, ssMin - srMin);
+      const angle = Math.PI * (1 - progress);
+      const cx = 75 + 60 * Math.cos(angle);
+      const cy = 64 - 54 * Math.sin(angle);
+      $("solarSunDot").setAttribute("cx", cx.toFixed(1));
+      $("solarSunDot").setAttribute("cy", cy.toFixed(1));
+      $("solarSunDot").setAttribute("fill", (nowMin >= srMin && nowMin <= ssMin) ? "#fbbf24" : "#94a3b8");
+      const largeArc = progress > 0.5 ? 1 : 0;
+      $("solarProgressArc").setAttribute("d", `M 15 64 A 60 54 0 ${largeArc} 1 ${cx.toFixed(1)} ${cy.toFixed(1)}`);
+    }
+
     const openMin = parseHM(d.effOpen);
     const closeMin = parseHM(d.effClose);
-    $("markOpen").style.left = openMin !== null ? pctOf(openMin) : "-10px";
-    $("markClose").style.left = closeMin !== null ? pctOf(closeMin) : "-10px";
-    const now = $("daylineNow");
-    now.style.left = pctOf(nowMin);
-    now.classList.toggle("night", nowMin < srMin || nowMin > ssMin);
 
     // Odpočet do další akce dvířek
     const badge = $("nextActionBadge");
     badge.classList.remove("quiet");
     if (d.mode === 2) {
-      badge.textContent = "Ruční ovládání";
+      badge.textContent = "Ruční režim";
       badge.classList.add("quiet");
     } else if (d.mode === 3) {
-      badge.textContent = "Zamčeno";
+      badge.textContent = "🔒 Zamčeno";
       badge.classList.add("quiet");
     } else if (openMin !== null && closeMin !== null) {
       let diffOpen = (openMin - nowMin + 1440) % 1440;
@@ -607,11 +627,11 @@
     const stepY = hi - lo > 30 ? 10 : 5;
 
     const col = {
-      text: cssVar("--muted"),
-      grid: cssVar("--line"),
-      night: cssVar("--night"),
-      accent: cssVar("--accent"),
-      card: cssVar("--card"),
+      text: cssVar("--text-muted") || "#8ea998",
+      grid: cssVar("--border") || "rgba(148,210,170,0.14)",
+      night: cssVar("--sky") || "#38bdf8",
+      accent: cssVar("--accent") || "#4ade80",
+      card: cssVar("--bg-card") || "#14231b",
       cold: cssVar("--cold"),
       neg: cssVar("--neg")
     };
@@ -756,18 +776,20 @@
 
   function renderBanners(d) {
     const stack = [];
-    const goConn = `onclick="document.querySelector('[data-tab=connection]').click()"`;
     if (state.connMode === "demo") {
-      stack.push(`<div class="banner info">${icon("info")}<span class="banner-text">Běží demo simulátor. Ovládání, graf i nastavení si můžete vyzkoušet bez Arduina</span><button class="btn btn-sm" ${goConn}>Připojit k Arduinu</button></div>`);
+      stack.push(`<div class="banner info"><span>🎮 Demo simulátor — připojte své Arduino v rozbalovací sekci dole</span><button onclick="window.__openConnDrawer()">Připojit</button></div>`);
+    }
+    if (d.rtcHealthy === false) {
+      stack.push(`<div class="banner override"><span>⚠️ Modul RTC DS3231 neodpovídá (zkontrolujte drátky SDA/SCL) — běží záložní hodiny.</span></div>`);
     }
     if (d.alertFrost) {
-      stack.push(`<div class="banner frost">${icon("snow")}<span class="banner-text">Mráz v kurníku: <b>${fmtTemp(d.temp)} °C</b>. Zkontrolujte napáječku</span></div>`);
+      stack.push(`<div class="banner frost"><span>❄️ Mráz v kurníku: <b>${fmtTemp(d.temp)} °C</b> — zkontrolujte napáječku!</span></div>`);
     }
     if (d.alertHeat) {
-      stack.push(`<div class="banner heat">${icon("thermo")}<span class="banner-text">Horko v kurníku: <b>${fmtTemp(d.temp)} °C</b>. Doporučujeme vyvětrat</span></div>`);
+      stack.push(`<div class="banner heat"><span>🔥 Horko v kurníku: <b>${fmtTemp(d.temp)} °C</b> — doporučujeme vyvětrat!</span></div>`);
     }
     if (d.manualOverride) {
-      stack.push(`<div class="banner override">${icon("hand")}<span class="banner-text">Ruční zásah je aktivní. Automatika převezme řízení při dalším plánovaném čase</span><button class="btn btn-sm" id="btnClearOverrideInline">Vrátit automatice</button></div>`);
+      stack.push(`<div class="banner override"><span>✋ Ruční zásah aktivní (automatika převezme řízení při dalším čase).</span><button id="btnClearOverrideInline">Vrátit AUTO</button></div>`);
     }
     $("alertStack").innerHTML = stack.join("");
     const clearBtn = $("btnClearOverrideInline");
@@ -789,38 +811,71 @@
     $("doorAngleChip").textContent = `${d.currentAngle ?? 0}° · ${pct} %`;
     $("doorPctLabel").textContent = `${pct} %`;
     const fill = $("doorProgressFill");
-    fill.style.transform = `scaleX(${pct / 100})`;
-    fill.classList.toggle("moving", moving);
+    fill.style.width = `${pct}%`;
 
-    // Primární je vždy to tlačítko, které teď dává smysl
-    const primary = moving ? "btnStop" : (ds === 2 || pct >= 50) ? "btnClose" : "btnOpen";
-    ["btnOpen", "btnClose", "btnStop"].forEach((id) => $(id).classList.toggle("is-primary", id === primary));
-
-    // Režimy
+    // Režimy & hlavičky rozbalovacích oken
     document.querySelectorAll(".mode-btn").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.mode) === Number(d.mode));
     });
-    $("activeModeTag").textContent = `Režim ${MODE_TEXT[d.mode] || d.modeText || "Časovač"}`;
+    const modeLabel = MODE_TEXT[d.mode] || d.modeText || "AUTO";
+    $("activeModeTag").textContent = modeLabel;
+    if ($("sumControl")) $("sumControl").textContent = modeLabel;
+    if ($("fwVerLabel")) $("fwVerLabel").textContent = d.version ? `v${d.version} · Přehled kurníku` : "Přehled kurníku";
 
-    // Teplota
+    // Rozvrh
+    if ($("effScheduleSummary")) {
+      $("effScheduleSummary").textContent = `${d.effOpen || "--:--"} → ${d.effClose || "--:--"}`;
+    }
+
+    // Teplota + 24h průměr
     $("tempVal").textContent = `${fmtTemp(d.temp)} °C`;
     $("tempMinVal").textContent = fmtTemp(d.tempMin ?? d.temp);
     $("tempMaxVal").textContent = fmtTemp(d.tempMax ?? d.temp);
     const tTag = $("tempTag");
-    if (d.alertFrost) { tTag.className = "state-text cold"; tTag.textContent = "Mráz"; }
-    else if (d.alertHeat) { tTag.className = "state-text hot"; tTag.textContent = "Horko"; }
-    else { tTag.className = "state-text ok"; tTag.textContent = "V normě"; }
+    if (d.alertFrost) { tTag.className = "tag cold"; tTag.textContent = "MRÁZ"; }
+    else if (d.alertHeat) { tTag.className = "tag hot"; tTag.textContent = "HORKO"; }
+    else { tTag.className = "tag ok"; tTag.textContent = "OK"; }
 
-    // Čas a síť
+    if ($("tempAvgVal")) {
+      const hist = d.tempHistory || [];
+      if (hist.length) {
+        const avg = hist.reduce((acc, p) => acc + Number(p.v || 0), 0) / hist.length;
+        $("tempAvgVal").textContent = `${avg.toFixed(1)}°C`;
+      } else {
+        $("tempAvgVal").textContent = `${fmtTemp(d.temp)}°C`;
+      }
+    }
+
+    // Čas & RTC
     $("timeVal").textContent = d.time || "--:--";
     $("dateVal").textContent = fmtDate(d.date);
-    $("dstTag").textContent = d.isDST ? "Letní čas" : "Zimní čas";
+    $("dstTag").textContent = d.isDST ? "CEST" : "CET";
+    if ($("rtcHealthBadge")) {
+      $("rtcHealthBadge").textContent = d.rtcHealthy === false ? "⚠️ Záloha" : "RTC OK";
+      $("rtcHealthBadge").style.color = d.rtcHealthy === false ? "var(--amber)" : "var(--accent)";
+    }
+
+    // Síť Arduina & statistiky
     $("ipLabel").textContent = d.ip || "–";
-    $("rssiVal").textContent = d.wifiRssi ? `${fmtNum(d.wifiRssi)} dBm` : "–";
+    const rssi = Number(d.wifiRssi);
+    $("rssiVal").textContent = rssi ? `${rssi} dBm` : "–";
+    if ($("rssiQual")) {
+      if (!rssi) $("rssiQual").textContent = "Wi-Fi signál";
+      else if (rssi >= -60) $("rssiQual").textContent = "Wi-Fi Výborný";
+      else if (rssi >= -72) $("rssiQual").textContent = "Wi-Fi Dobrý";
+      else $("rssiQual").textContent = "Wi-Fi Slabý";
+    }
     const cloud = $("cloudVal");
-    cloud.innerHTML = `<span class="dot ${d.cloudConnected ? "online" : "offline"}"></span>${d.cloudConnected ? "Připojeno" : "Odpojeno"}`;
+    cloud.textContent = d.cloudConnected ? "ONLINE" : "OFFLINE";
+    cloud.style.color = d.cloudConnected ? "var(--accent)" : "var(--danger)";
     $("cyclesVal").textContent = d.totalCycles ?? 0;
     $("uptimeVal").textContent = fmtUptime(d.uptimeSec);
+
+    const sunStr = `${d.sunrise || "--:--"}–${d.sunset || "--:--"}`;
+    if ($("sunBriefVal")) $("sunBriefVal").textContent = sunStr;
+    if ($("sumSun")) $("sumSun").textContent = sunStr;
+    if ($("sumHw") && d.settings) $("sumHw").textContent = `${d.settings.angleClosed ?? 0}°–${d.settings.angleOpen ?? 120}°`;
+    if ($("sumLogs")) $("sumLogs").textContent = `${(d.events || []).length} záznamů`;
 
     drawTempChart(d);
     renderLogs(d.events);
@@ -875,9 +930,9 @@
     };
 
     $("btnRefresh").onclick = () => { fetchStatus(); toast("Data obnovena"); };
-    $("connPill").onclick = () => document.querySelector('[data-tab="connection"]').click();
+    $("connPill").onclick = openConnDrawer;
 
-    // Ovládací tlačítka dveří
+    // Ovládací tlačítka dveří (v rozbalovacím okně)
     $("btnOpen").onclick = () => sendAction("control", { action: "open" });
     $("btnClose").onclick = () => sendAction("control", { action: "close" });
     $("btnStop").onclick = () => sendAction("control", { action: "stop" });
@@ -885,7 +940,20 @@
     $("btnResetMinMax").onclick = () => sendAction("control", { action: "reset_minmax" });
     $("btnTestCycle").onclick = () => sendAction("control", { action: "test" });
     $("btnToggleRelay").onclick = () => sendAction("control", { action: "toggle_relay" });
-    $("btnTestNotify").onclick = () => sendAction("test_notify", {});
+    if ($("btnTestNotify")) $("btnTestNotify").onclick = () => sendAction("test_notify", {});
+
+    // Rychlé uložení rozvrhu z hlavní karty
+    if ($("btnSaveQuickSchedule")) {
+      $("btnSaveQuickSchedule").onclick = () => {
+        const [oh, om] = $("inOpenTime").value.split(":").map(Number);
+        const [ch, cm] = $("inCloseTime").value.split(":").map(Number);
+        state.isEditingForm = false;
+        sendAction("settings", {
+          openHour: oh, openMinute: om,
+          closeHour: ch, closeMinute: cm
+        });
+      };
+    }
 
     // Přepínání režimů
     document.querySelectorAll(".mode-btn").forEach((btn) => {
